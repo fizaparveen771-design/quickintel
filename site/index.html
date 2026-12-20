@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore demand, delivery performance and sales across the QuickIntel order dataset.">
+  <title>QuickIntel · Commerce analytics</title>
+  <link rel="stylesheet" href="assets/styles.css">
+  <script defer src="assets/report-data.js"></script>
+  <script defer src="assets/charts.js"></script>
+  <script defer src="assets/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to dashboard</a>
+  <aside class="sidebar" aria-label="Dashboard navigation">
+    <a class="brand" href="#overview"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>QuickIntel<small>Commerce analytics</small></span></a>
+    <nav aria-label="Reports">
+      <a href="#overview"><span aria-hidden="true">▦</span> Overview</a>
+      <a href="#demand"><span aria-hidden="true">▥</span> Demand</a>
+      <a href="#delivery"><span aria-hidden="true">◷</span> Delivery</a>
+      <a href="#sales"><span aria-hidden="true">₹</span> Sales</a>
+      <a href="#operations"><span aria-hidden="true">◎</span> Operations</a>
+    </nav>
+    <div class="sidebar-footer"><span class="snapshot-dot" aria-hidden="true"></span><div>Dataset snapshot<small id="source-label">Loading report</small></div></div>
+  </aside>
+
+  <div class="workspace">
+    <header class="topbar">
+      <div class="breadcrumb">Analytics <span aria-hidden="true">/</span> <strong id="breadcrumb">Overview</strong></div>
+      <a class="download" href="assets/report.json" download><span aria-hidden="true">↓</span> Export data</a>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <div class="page-heading">
+        <div><h1 id="page-title">Performance overview</h1><p id="page-description">Demand, sales and delivery performance across the supplied order history.</p></div>
+        <div class="period-control"><label for="period">Reporting period</label><select id="period" disabled><option value="all">All available dates</option></select></div>
+      </div>
+      <p class="range" id="date-range" aria-live="polite"></p>
+      <div class="notice" id="missing" role="status" hidden>Dashboard data is unavailable. Run the QuickIntel export command from the project root, then reload this page.</div>
+
+      <section id="overview" class="report-page" aria-labelledby="page-title">
+        <div class="metrics" id="overview-metrics"></div>
+        <div class="columns overview-columns">
+          <article class="card">
+            <header class="card-head"><div><h2>Order volume</h2><p id="trend-caption">Monthly orders in the selected period</p></div>
+              <div class="segments" aria-label="Trend metric"><button type="button" data-trend="orders" aria-pressed="true">Orders</button><button type="button" data-trend="sales" aria-pressed="false">Sales</button></div>
+            </header>
+            <div class="plot"><canvas id="trend-chart" role="img" aria-label="Monthly order volume chart"></canvas><output class="tooltip" id="trend-tooltip" hidden></output></div>
+            <p class="card-note" id="partial-months" hidden></p>
+            <details class="chart-data"><summary>Monthly values</summary><div id="trend-table"></div></details>
+          </article>
+          <article class="card delivery-card">
+            <header class="card-head"><div><h2>Delivery reliability</h2><p>Delivered orders with both timestamps</p></div></header>
+            <div class="donut" id="donut" aria-hidden="true"><div><strong id="donut-value">—</strong><span>On time</span></div></div>
+            <dl class="legend" id="delivery-legend"></dl>
+            <p class="card-note" id="delivery-note"></p>
+          </article>
+        </div>
+        <div class="columns even">
+          <article class="card"><header class="card-head"><div><h2>Demand by hour</h2><p id="peak-note"></p></div><a class="card-link" href="#demand">Explore demand →</a></header><div id="overview-heatmap"></div></article>
+          <article class="card"><header class="card-head"><div><h2>Top sales categories</h2><p>Delivered order totals by category</p></div><a class="card-link" href="#sales">Explore sales →</a></header><div id="overview-categories"></div></article>
+        </div>
+      </section>
+
+      <section id="demand" class="report-page" aria-labelledby="page-title" hidden>
+        <div class="metrics" id="demand-metrics"></div>
+        <article class="card"><header class="card-head"><div><h2>Weekday and hour</h2><p id="demand-peak"></p></div></header><div id="demand-heatmap"></div></article>
+        <div class="columns even">
+          <article class="card"><header class="card-head"><div><h2>Customer areas</h2><p>Orders by registered customer area</p></div></header><div id="areas"></div></article>
+          <article class="card"><header class="card-head"><div><h2>Category demand</h2><p>Orders by the category mix of their items</p></div></header><div id="category-demand"></div></article>
+        </div>
+      </section>
+
+      <section id="delivery" class="report-page" aria-labelledby="page-title" hidden>
+        <div class="metrics" id="delivery-metrics"></div>
+        <div class="columns even">
+          <article class="card"><header class="card-head"><div><h2>Delivery duration</h2><p>Minutes from order placement to arrival</p></div></header><div id="durations"></div></article>
+          <article class="card"><header class="card-head"><div><h2>Distance and duration</h2><p id="correlation"></p></div></header><div class="plot scatter"><canvas id="distance-chart" role="img" aria-label="Delivery duration in minutes by distance in kilometers"></canvas></div><p class="card-note">Each point groups deliveries by distance and duration. Larger points represent more deliveries.</p></article>
+        </div>
+        <article class="card"><header class="card-head"><div><h2>Longest mean delivery times by store</h2><p>Stores with at least 10 deliveries with recorded durations</p></div></header><div id="slow-stores"></div></article>
+      </section>
+
+      <section id="sales" class="report-page" aria-labelledby="page-title" hidden>
+        <div class="metrics" id="sales-metrics"></div>
+        <div class="columns even">
+          <article class="card"><header class="card-head"><div><h2>Delivered sales by category</h2><p>Each order total contributes once</p></div></header><div id="category-sales"></div></article>
+          <article class="card"><header class="card-head"><div><h2>Observed store sales</h2><p>Highest recorded delivered-order totals by store</p></div></header><div id="store-sales"></div><p class="card-note">Check order counts before comparing stores.</p></article>
+        </div>
+        <article class="card"><header class="card-head"><div><h2>Monthly delivered sales</h2><p>Recorded order totals for delivered orders</p></div></header><div id="monthly-sales"></div></article>
+      </section>
+
+      <section id="operations" class="report-page" aria-labelledby="page-title" hidden>
+        <div class="metrics" id="operations-metrics"></div>
+        <div class="columns even">
+          <article class="card"><header class="card-head"><div><h2>Marketing by channel</h2><p>Full campaign dataset · ROAS is revenue divided by spend</p></div></header><div id="marketing"></div></article>
+          <article class="card"><header class="card-head"><div><h2>Inventory activity</h2><p>Full daily product inventory file</p></div></header><dl class="legend" id="inventory"></dl><p class="card-note">Stock receipts and damages describe movement. Stockout rates require stock-level snapshots.</p></article>
+        </div>
+        <article class="card"><header class="card-head"><div><h2>Source validation</h2><p>CSV records reviewed and retained by the pipeline</p></div></header><div id="quality"></div><p class="card-note" id="status-check"></p></article>
+      </section>
+
+      <footer class="foot"><span>QuickIntel · Blinkit CSV dataset</span><details><summary>Metric definitions</summary><dl>
+        <dt>Orders</dt><dd>One record per order ID in the selected period. Cancelled orders are included in the order count.</dd>
+        <dt>Delivered sales</dt><dd>Sum of recorded order totals with delivered statuses. Orders with multiple item categories appear in a single shared category bucket.</dd>
+        <dt>Average delivery time</dt><dd>Mean time from placement to arrival among delivered orders with arrival times.</dd>
+        <dt>On-time rate</dt><dd>Share of delivered orders with arrival and promise timestamps where arrival met or preceded the promise.</dd>
+        <dt>Cancellation rate</dt><dd>Share of all orders explicitly marked cancelled.</dd>
+        <dt>Repeat customer rate</dt><dd>Share of ordering customers with at least two orders in the selected period.</dd>
+      </dl></details></footer>
+    </main>
+  </div>
+</body>
+</html>
